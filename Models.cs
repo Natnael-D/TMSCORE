@@ -1,131 +1,114 @@
-// Exercise 3 — Enrollment Record
+// ============================================
+// MODELS.CS - All domain models for TMS
+// ============================================
 
-public record EnrollmentRecord(
-    string StudentId,
-    string CourseCode,
-    DateTime EnrolledAt
-);
+// EXERCISE 3 - Part 1: EnrollmentRecord (Immutable)
+public record EnrollmentRecord(string StudentId, string CourseCode, DateTime EnrolledAt);
 
-
-// Exercise 3 Part 2 — Course
-
+// EXERCISE 3 - Part 2: Course with validation using field keyword
 public class Course
 {
     public required string Code { get; init; }
 
     public required string Title
     {
-        get;
-        set => field =
-            !string.IsNullOrWhiteSpace(value)
+        get => field;
+        set => field = !string.IsNullOrWhiteSpace(value)
             ? value
-            : throw new ArgumentException(
-                "Title cannot be empty or whitespace.",
-                nameof(value));
+            : throw new ArgumentException("Title cannot be empty or whitespace.", nameof(value));
     }
 
+    // C# 14 Auto-property validation using 'field'
     public int Capacity
     {
-        get;
-        set => field =
-            value > 0
+        get => field;
+        set => field = value > 0
             ? value
-            : throw new ArgumentOutOfRangeException(
-                nameof(value),
-                "System constraint: Capacity must be greater than zero.");
+            : throw new ArgumentOutOfRangeException(nameof(value), "System constraint: Capacity must be greater than zero.");
     }
 
     public int EnrolledCount { get; set; }
 }
 
-
-// Exercise 3 Part 3 — Student
-
+// EXERCISE 3 - Part 3: Student with validated properties
 public class Student
 {
     public required string Id { get; init; }
 
     public required string Name
     {
-        get;
-        set => field =
-            !string.IsNullOrWhiteSpace(value)
+        get => field;
+        set => field = !string.IsNullOrWhiteSpace(value)
             ? value
-            : throw new ArgumentException(
-                "Name cannot be empty or whitespace.",
-                nameof(value));
+            : throw new ArgumentException("Name cannot be empty or whitespace.", nameof(value));
     }
 
     public int Age
     {
-        get;
-        set => field =
-            value is >= 16 and <= 100
+        get => field;
+        set => field = value is >= 16 and <= 100
             ? value
-            : throw new ArgumentOutOfRangeException(
-                nameof(value),
-                "Age must be between 16 and 100.");
+            : throw new ArgumentOutOfRangeException(nameof(value), "Age must be between 16 and 100.");
     }
 
     public decimal GPA
     {
-        get;
-        set => field =
-            value is >= 0m and <= 4m
+        get => field;
+        set => field = value is >= 0.0m and <= 4.0m
             ? value
-            : throw new ArgumentOutOfRangeException(
-                nameof(value),
-                "GPA must be between 0.0 and 4.0.");
+            : throw new ArgumentOutOfRangeException(nameof(value), "GPA must be between 0.0 and 4.0.");
     }
 }
 
-
-// Exercise 3B — Interface
-
+// EXERCISE 3B: Interface Contract
 public interface IGradable
 {
     string Title { get; }
-
     decimal CalculateGrade();
 }
 
-
-// Quiz
-
+// Quiz implementation
 public class Quiz : IGradable
 {
-    public required string Title { get; init; }
+    public string Title { get; }
+    public int CorrectAnswers { get; }
+    public int TotalQuestions { get; }
 
-    public required int CorrectAnswers { get; init; }
-
-    public required int TotalQuestions { get; init; }
+    public Quiz(string title, int correctAnswers, int totalQuestions)
+    {
+        Title = title;
+        CorrectAnswers = correctAnswers;
+        TotalQuestions = totalQuestions;
+    }
 
     public decimal CalculateGrade()
     {
-        if (TotalQuestions == 0)
-            return 0m;
-
-        return (decimal)CorrectAnswers
-               / TotalQuestions * 100m;
+        return TotalQuestions > 0
+            ? (CorrectAnswers / (decimal)TotalQuestions) * 100
+            : 0m;
     }
 }
 
-
-// Lab Assignment
-
+// LabAssignment implementation
 public class LabAssignment : IGradable
 {
-    public required string Title { get; init; }
+    public string Title { get; }
+    public int FunctionalityScore { get; }
+    public int CodeQualityScore { get; }
+    public int MaxScore { get; }
 
-    public required decimal FunctionalityScore { get; init; }
-
-    public required decimal CodeQualityScore { get; init; }
+    public LabAssignment(string title, int functionalityScore, int codeQualityScore, int maxScore)
+    {
+        Title = title;
+        FunctionalityScore = functionalityScore;
+        CodeQualityScore = codeQualityScore;
+        MaxScore = maxScore;
+    }
 
     public decimal CalculateGrade()
     {
-        return
-            (FunctionalityScore * 0.7m)
-            +
-            (CodeQualityScore * 0.3m);
+        return MaxScore > 0
+            ? ((FunctionalityScore + CodeQualityScore) / (decimal)MaxScore) * 100
+            : 0m;
     }
 }
